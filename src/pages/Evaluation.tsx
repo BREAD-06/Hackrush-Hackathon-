@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ProgressStepper } from "@/components/ProgressStepper";
 import { EvaluationForm } from "@/components/EvaluationForm";
@@ -37,6 +38,7 @@ const Evaluation = () => {
   const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(1);
   const [showForm, setShowForm] = useState(false);
+  const [showSuccessPopup, setShowSuccessPopup] = useState(false);
 
   const handleGetStarted = () => {
     setShowForm(true);
@@ -67,10 +69,19 @@ const Evaluation = () => {
 
     setCurrentStep(2);
     
-    // Navigate to learning page after short delay
-    setTimeout(() => {
-      navigate(`/learning?dyslexia=${dyslexiaFlag}`);
-    }, 2000);
+    // Show success popup if risk is low, otherwise navigate to learning
+    if (score < 3) {
+      setShowSuccessPopup(true);
+    } else {
+      setTimeout(() => {
+        navigate(`/learning?dyslexia=${dyslexiaFlag}`);
+      }, 2000);
+    }
+  };
+
+  const handleStartPractice = () => {
+    setShowSuccessPopup(false);
+    navigate(`/learning?dyslexia=false`);
   };
 
   return (
@@ -124,6 +135,32 @@ const Evaluation = () => {
           />
         )}
       </div>
+      
+      {/* Success Popup */}
+      {showSuccessPopup && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 animate-fade-in">
+          <Card className="glass-card border-0 max-w-md w-full animate-scale-in">
+            <CardHeader className="text-center pb-4">
+              <div className="text-6xl mb-4">✅</div>
+              <CardTitle className="text-2xl font-bold text-success mb-2">
+                Great News!
+              </CardTitle>
+              <p className="text-foreground-muted">
+                You do not show strong indicators of dyslexia. Keep practicing to further improve your skills!
+              </p>
+            </CardHeader>
+            <CardContent className="text-center">
+              <Button 
+                onClick={handleStartPractice}
+                size="lg"
+                className="bg-gradient-to-r from-success to-accent text-white hover:opacity-90 transition-all duration-300 shadow-glow"
+              >
+                Start Optional Practice
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      )}
       
       <Navigation />
     </div>
