@@ -52,11 +52,15 @@ const Progress = () => {
       return (
         <div className="glass-card p-3 border-0 shadow-medium">
           <p className="text-foreground font-medium">{label}</p>
-          {payload.map((entry: any, index: number) => (
-            <p key={index} className="text-foreground-muted text-sm">
-              {entry.name}: {entry.value}{entry.name.includes('Accuracy') ? '%' : ''}
-            </p>
-          ))}
+          {payload.map((entry: any, index: number) => {
+            const name = entry.name || entry.dataKey || 'Value';
+            const isAccuracy = typeof name === 'string' && (name.toLowerCase().includes('accuracy') || name === 'accuracy');
+            return (
+              <p key={index} className="text-foreground-muted text-sm">
+                {name}: {entry.value}{isAccuracy ? '%' : ''}
+              </p>
+            );
+          })}
         </div>
       );
     }
@@ -119,16 +123,11 @@ const Progress = () => {
                   <Tooltip content={<CustomTooltip />} />
                   <Bar 
                     dataKey="accuracy" 
-                    fill="url(#gradient-primary)"
+                    fill="hsl(var(--primary))"
                     radius={[4, 4, 0, 0]}
                     className="animate-fade-in-up"
+                    name="Accuracy"
                   />
-                  <defs>
-                    <linearGradient id="gradient-primary" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="hsl(var(--primary))" />
-                      <stop offset="100%" stopColor="hsl(var(--accent))" />
-                    </linearGradient>
-                  </defs>
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
@@ -152,6 +151,7 @@ const Progress = () => {
                     innerRadius={60}
                     outerRadius={100}
                     dataKey="attempts"
+                    nameKey="skill"
                     className="animate-scale-in"
                   >
                     {skillsData.map((entry, index) => (
@@ -246,6 +246,7 @@ const Progress = () => {
                     strokeWidth={3}
                     fill="url(#gradient-area)"
                     className="animate-fade-in-left"
+                    name="Accuracy"
                   />
                 </AreaChart>
               </ResponsiveContainer>
